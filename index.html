@@ -1,339 +1,1901 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>A Framework for Geoeconomics - Interactive Explorer</title>
-    <meta name="description" content="Interactive exploration of Clayton, Maggiori & Schreger (2025) - How countries use economic relationships to achieve geopolitical goals">
-    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <style>
-        body {
-            margin: 0;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-                'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-                sans-serif;
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-        }
-        #root {
-            min-height: 100vh;
-        }
-    </style>
-</head>
-<body>
-    <div id="root"></div>
+import React, { useState, useMemo } from 'react';
+import { ChevronDown, ChevronRight, HelpCircle, Lightbulb, BookOpen, GraduationCap } from 'lucide-react';
+
+const GeoeconomicsExplorer = () => {
+  const [activeSection, setActiveSection] = useState('intro');
+  const [difficultyLevel, setDifficultyLevel] = useState('basic'); // basic, intermediate, advanced
+  const [showHint, setShowHint] = useState({});
+  
+  // Joint Threats Simulation
+  const [threatScenario, setThreatScenario] = useState('individual');
+  const [loanAmount, setLoanAmount] = useState(100);
+  const [tradeValue, setTradeValue] = useState(80);
+  const [defaultCost, setDefaultCost] = useState(0.3);
+  const [discountRate, setDiscountRate] = useState(0.9);
+  
+  // Huawei Simulation
+  const [europePressure, setEuropePressure] = useState(5);
+  const [networkStrength, setNetworkStrength] = useState(0.4);
+  const [chinaAdoption, setChinaAdoption] = useState(50);
+  
+  // BRI Simulation
+  const [briLoan, setBriLoan] = useState(100);
+  const [briTrade, setBriTrade] = useState(60);
+  const [briEnforcement, setBriEnforcement] = useState(0.7);
+
+  // Compute threat results
+  const computeThreatResults = () => {
+    const individualLoanIC = defaultCost * loanAmount;
+    const individualLoanSlack = discountRate * loanAmount * 0.5; // simplified
     
-    <script type="text/babel">
-        const { useState, useMemo } = React;
-        const { ChevronDown, ChevronRight, HelpCircle, Lightbulb, BookOpen, GraduationCap } = lucide;
+    const jointStealValue = defaultCost * (loanAmount + tradeValue);
+    const jointPunishment = discountRate * (loanAmount * 0.5 + tradeValue);
+    
+    return {
+      individualBinding: individualLoanIC > individualLoanSlack,
+      jointSlack: jointPunishment - jointStealValue,
+      canBorrowMore: jointPunishment > individualLoanIC * 1.3
+    };
+  };
 
-        const GeoeconomicsExplorer = () => {
-          const [activeSection, setActiveSection] = useState('intro');
-          const [difficultyLevel, setDifficultyLevel] = useState('basic');
-          const [showHint, setShowHint] = useState({});
-          
-          const [threatScenario, setThreatScenario] = useState('individual');
-          const [loanAmount, setLoanAmount] = useState(100);
-          const [tradeValue, setTradeValue] = useState(80);
-          const [defaultCost, setDefaultCost] = useState(0.3);
-          const [discountRate, setDiscountRate] = useState(0.9);
-          
-          const [europePressure, setEuropePressure] = useState(5);
-          const [networkStrength, setNetworkStrength] = useState(0.4);
-          const [chinaAdoption, setChinaAdoption] = useState(50);
-          
-          const [briLoan, setBriLoan] = useState(100);
-          const [briTrade, setBriTrade] = useState(60);
-          const [briEnforcement, setBriEnforcement] = useState(0.7);
+  // Compute Huawei effects
+  const computeHuaweiEffects = () => {
+    const directEffect = -europePressure;
+    const networkEffect = networkStrength * directEffect;
+    const chinaEffect = (chinaAdoption / 100) * networkEffect;
+    const totalEffect = directEffect + networkEffect + chinaEffect;
+    
+    return { directEffect, networkEffect, chinaEffect, totalEffect };
+  };
 
-          const computeThreatResults = () => {
-            const individualLoanIC = defaultCost * loanAmount;
-            const individualLoanSlack = discountRate * loanAmount * 0.5;
-            
-            const jointStealValue = defaultCost * (loanAmount + tradeValue);
-            const jointPunishment = discountRate * (loanAmount * 0.5 + tradeValue);
-            
-            return {
-              individualBinding: individualLoanIC > individualLoanSlack,
-              jointSlack: jointPunishment - jointStealValue,
-              canBorrowMore: jointPunishment > individualLoanIC * 1.3
-            };
-          };
+  const threatResults = computeThreatResults();
+  const huaweiResults = computeHuaweiEffects();
 
-          const computeHuaweiEffects = () => {
-            const directEffect = -europePressure;
-            const networkEffect = networkStrength * directEffect;
-            const chinaEffect = (chinaAdoption / 100) * networkEffect;
-            const totalEffect = directEffect + networkEffect + chinaEffect;
-            
-            return { directEffect, networkEffect, chinaEffect, totalEffect };
-          };
+  const DifficultyToggle = () => (
+    <div className="flex gap-2 mb-4">
+      <span className="text-sm font-semibold text-gray-700 self-center mr-2">Understanding Level:</span>
+      {['basic', 'intermediate', 'advanced'].map(level => (
+        <button
+          key={level}
+          onClick={() => setDifficultyLevel(level)}
+          className={`px-4 py-2 rounded-lg font-medium transition-all ${
+            difficultyLevel === level
+              ? 'bg-blue-600 text-white shadow-md'
+              : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+          }`}
+        >
+          {level === 'basic' ? '🎓 Basic' : level === 'intermediate' ? '📚 Intermediate' : '🔬 Advanced'}
+        </button>
+      ))}
+    </div>
+  );
 
-          const threatResults = computeThreatResults();
-          const huaweiResults = computeHuaweiEffects();
+  const Explanation = ({ basic, intermediate, advanced }) => {
+    const content = difficultyLevel === 'basic' ? basic : 
+                   difficultyLevel === 'intermediate' ? intermediate : advanced;
+    return <div className="text-gray-700">{content}</div>;
+  };
 
-          const DifficultyToggle = () => (
-            <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem' }}>
-              <span style={{ fontSize: '0.875rem', fontWeight: '600', color: '#374151', alignSelf: 'center', marginRight: '0.5rem' }}>Understanding Level:</span>
-              {['basic', 'intermediate', 'advanced'].map(level => (
-                <button
-                  key={level}
-                  onClick={() => setDifficultyLevel(level)}
-                  style={{
-                    padding: '0.5rem 1rem',
-                    borderRadius: '0.5rem',
-                    fontWeight: '500',
-                    border: 'none',
-                    cursor: 'pointer',
-                    backgroundColor: difficultyLevel === level ? '#2563eb' : '#e5e7eb',
-                    color: difficultyLevel === level ? 'white' : '#374151',
-                    boxShadow: difficultyLevel === level ? '0 4px 6px -1px rgba(0,0,0,0.1)' : 'none',
-                    transition: 'all 0.2s'
-                  }}
-                >
-                  {level === 'basic' ? '🎓 Basic' : level === 'intermediate' ? '📚 Intermediate' : '🔬 Advanced'}
-                </button>
-              ))}
+  const Example = ({ title, children, color = "blue" }) => (
+    <div className={`bg-${color}-50 border-l-4 border-${color}-500 p-4 my-3 rounded-r-lg`}>
+      <div className="flex items-start gap-2">
+        <Lightbulb className={`w-5 h-5 text-${color}-600 mt-0.5 flex-shrink-0`} />
+        <div>
+          <h4 className="font-bold text-gray-800 mb-1">{title}</h4>
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+
+  const ThinkAbout = ({ question, hint, id }) => (
+    <div className="bg-yellow-50 border border-yellow-300 rounded-lg p-4 my-3">
+      <div className="flex items-start gap-2">
+        <HelpCircle className="w-5 h-5 text-yellow-700 mt-0.5 flex-shrink-0" />
+        <div className="flex-1">
+          <p className="font-semibold text-yellow-900 mb-2">🤔 Think About It:</p>
+          <p className="text-gray-800">{question}</p>
+          {hint && (
+            <button
+              onClick={() => setShowHint(prev => ({ ...prev, [id]: !prev[id] }))}
+              className="mt-2 text-sm text-yellow-800 hover:text-yellow-900 font-medium underline"
+            >
+              {showHint[id] ? 'Hide Hint' : 'Show Hint'}
+            </button>
+          )}
+          {showHint[id] && hint && (
+            <div className="mt-2 p-3 bg-white rounded border border-yellow-200">
+              <p className="text-sm text-gray-700">{hint}</p>
             </div>
-          );
+          )}
+        </div>
+      </div>
+    </div>
+  );
 
-          const Explanation = ({ basic, intermediate, advanced }) => {
-            const content = difficultyLevel === 'basic' ? basic : 
-                           difficultyLevel === 'intermediate' ? intermediate : advanced;
-            return <div style={{ color: '#374151' }}>{content}</div>;
-          };
+  const Formula = ({ children, explanation }) => (
+    <div className="bg-gray-50 border-l-4 border-gray-400 p-3 my-2 rounded-r">
+      <div className="font-mono text-sm text-gray-800 mb-1">{children}</div>
+      {explanation && difficultyLevel !== 'advanced' && (
+        <div className="text-xs text-gray-600 mt-2 border-t border-gray-300 pt-2">
+          {explanation}
+        </div>
+      )}
+    </div>
+  );
 
-          const Example = ({ title, children, color = "blue" }) => {
-            const colors = {
-              blue: { bg: '#eff6ff', border: '#3b82f6' },
-              green: { bg: '#f0fdf4', border: '#10b981' },
-              orange: { bg: '#fff7ed', border: '#f97316' },
-              indigo: { bg: '#eef2ff', border: '#6366f1' },
-              yellow: { bg: '#fefce8', border: '#eab308' }
-            };
-            const colorScheme = colors[color];
-            
-            return (
-              <div style={{
-                backgroundColor: colorScheme.bg,
-                borderLeft: `4px solid ${colorScheme.border}`,
-                padding: '1rem',
-                margin: '0.75rem 0',
-                borderRadius: '0 0.5rem 0.5rem 0'
-              }}>
-                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem' }}>
-                  <span style={{ fontSize: '1.25rem' }}>💡</span>
-                  <div>
-                    <h4 style={{ fontWeight: 'bold', color: '#1f2937', marginBottom: '0.25rem', marginTop: 0 }}>{title}</h4>
-                    {children}
+  const Slider = ({ label, value, onChange, min, max, step, unit = '' }) => (
+    <div className="mb-3">
+      <div className="flex justify-between items-center mb-1">
+        <label className="text-sm font-medium text-gray-700">{label}</label>
+        <span className="text-sm font-mono bg-blue-100 px-2 py-1 rounded">
+          {value}{unit}
+        </span>
+      </div>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(e) => onChange(parseFloat(e.target.value))}
+        className="w-full h-2 bg-blue-200 rounded-lg appearance-none cursor-pointer"
+      />
+    </div>
+  );
+
+  const sections = {
+    intro: {
+      title: "1. What is Geoeconomics?",
+      icon: "🌍",
+      content: (
+        <div className="space-y-4">
+          <Explanation
+            basic={
+              <div>
+                <p className="text-lg mb-3">
+                  <strong>Imagine you're the US government.</strong> You want Iran to stop developing certain weapons. 
+                  You could threaten military action, but that's costly and dangerous. Instead, you threaten European banks:
+                </p>
+                <p className="mb-3">
+                  "If you keep lending money to Iranian companies, we'll cut you off from the US dollar payment system."
+                </p>
+                <p className="mb-3">
+                  The banks comply—not because of any law requiring them to, but because losing access to US dollars would 
+                  destroy their business. This is <strong>geoeconomics</strong>: using economic relationships as tools of power.
+                </p>
+              </div>
+            }
+            intermediate={
+              <div>
+                <p className="mb-3">
+                  Geoeconomics is the strategic use of economic interdependence to achieve geopolitical objectives. 
+                  Unlike traditional coercion (military threats) or direct economic sanctions, it works through:
+                </p>
+                <ul className="list-disc list-inside space-y-2 ml-4 mb-3">
+                  <li>Threatening to interrupt trade relationships</li>
+                  <li>Controlling access to financial infrastructure</li>
+                  <li>Restricting technology transfers</li>
+                  <li>Manipulating supply chains</li>
+                </ul>
+                <p>
+                  The key insight: countries comply <em>voluntarily</em> because the economic relationship is valuable enough 
+                  that losing it is worse than accepting the hegemon's demands.
+                </p>
+              </div>
+            }
+            advanced={
+              <div>
+                <p className="mb-3">
+                  This paper provides the first formal microeconomic foundation for geoeconomic power. The core mechanism is 
+                  <strong> coordination of threats across disparate economic relationships</strong> in environments with 
+                  limited contract enforceability.
+                </p>
+                <p className="mb-3">
+                  Key theoretical contributions:
+                </p>
+                <ul className="list-disc list-inside space-y-1 ml-4 mb-3">
+                  <li>Joint triggers as enforcement mechanisms in repeated games (building on Abreu et al. 1990)</li>
+                  <li>Network amplification through externality-based Leontief inverse</li>
+                  <li>Distinction between Micro-Power (participation constraints) and Macro-Power (equilibrium manipulation)</li>
+                  <li>Characterization of strategic sectors in both threat-building and network influence dimensions</li>
+                </ul>
+              </div>
+            }
+          />
+
+          <Example title="Real-World Example: Secondary Sanctions on Iran" color="green">
+            <Explanation
+              basic={
+                <p className="text-sm">
+                  After the US withdrew from the Iran nuclear deal, it told European companies: "Stop doing business with Iran, 
+                  or we'll punish you by blocking your access to US markets and the dollar." Most complied, even though 
+                  their own governments disagreed with the US policy. The US had power not through law, but through economic leverage.
+                </p>
+              }
+              intermediate={
+                <p className="text-sm">
+                  US secondary sanctions work by creating a choice for third parties: maintain relationships with Iran OR 
+                  maintain relationships with the US financial system. For most global banks, the latter is far more valuable. 
+                  The US essentially "prices" third-party compliance through the opportunity cost of lost US market access. 
+                  This represents geoeconomic power: achieving policy goals through voluntary compliance driven by economic incentives.
+                </p>
+              }
+              advanced={
+                <p className="text-sm">
+                  Secondary sanctions exemplify the model's participation constraint (Equation 3): foreign entities accept 
+                  costly demands (stopping Iran business) because Vi(Γi) from US relationship exceeds Vi(Si) outside option. 
+                  The US builds Micro-Power through joint threats across financial services, trade, and technology access—
+                  simultaneously threatening exclusion from multiple relationships for deviation in any one. This relaxes 
+                  individual IC constraints and enables greater extraction/compliance.
+                </p>
+              }
+            />
+          </Example>
+
+          {difficultyLevel === 'basic' && (
+            <ThinkAbout
+              id="intro-1"
+              question="Why might economic threats be more effective than military threats in some situations?"
+              hint="Think about costs, risks, and international legitimacy. Also consider: can you easily threaten military force against a European bank? What about cutting off its access to dollars?"
+            />
+          )}
+
+          {difficultyLevel !== 'basic' && (
+            <div className="bg-indigo-50 border border-indigo-300 rounded-lg p-4">
+              <h4 className="font-bold text-indigo-900 mb-2">Key Question This Paper Answers</h4>
+              <p className="text-sm text-gray-700">
+                <strong>Problem:</strong> In an anarchic international system without world government, what gives some countries 
+                power over others? Why do countries comply with demands they could legally refuse?
+              </p>
+              <p className="text-sm text-gray-700 mt-2">
+                <strong>Answer:</strong> Hegemonic power arises from the ability to coordinate threats across multiple economic 
+                relationships. Compliance is voluntary because the value of future economic relationships exceeds the cost of 
+                current demands—and this value is maximized when threats are coordinated (joint triggers).
+              </p>
+            </div>
+          )}
+        </div>
+      )
+    },
+
+    model: {
+      title: "2. The Model Setup",
+      icon: "🏗️",
+      content: (
+        <div className="space-y-4">
+          <Explanation
+            basic={
+              <div>
+                <p className="mb-3">
+                  <strong>Think of the world economy as a network:</strong>
+                </p>
+                <ul className="list-disc list-inside space-y-2 ml-4 mb-3">
+                  <li><strong>Nodes</strong> = sectors in different countries (e.g., "German auto manufacturing," "US semiconductors")</li>
+                  <li><strong>Links</strong> = firms buying inputs from other sectors</li>
+                  <li><strong>Problem</strong> = firms might not pay for what they buy (limited enforcement)</li>
+                </ul>
+                <p>
+                  The key insight: suppliers will only sell to you if they trust you'll pay. That trust is built on the threat 
+                  of cutting you off if you cheat. A hegemon can make these threats much more powerful by coordinating them.
+                </p>
+              </div>
+            }
+            intermediate={
+              <div>
+                <p className="mb-3">The model has three key building blocks:</p>
+                <div className="space-y-3">
+                  <div className="bg-blue-50 p-3 rounded">
+                    <strong>1. Input-Output Network</strong>
+                    <p className="text-sm mt-1">N countries, each with productive sectors. Firms use intermediate inputs and local factors 
+                    to produce. Standard production network structure.</p>
+                  </div>
+                  <div className="bg-green-50 p-3 rounded">
+                    <strong>2. Limited Enforceability</strong>
+                    <p className="text-sm mt-1">Firms can "steal" fraction θᵢⱼ of their purchases (like defaulting on a loan). 
+                    Creates commitment problems that require enforcement mechanisms.</p>
+                  </div>
+                  <div className="bg-purple-50 p-3 rounded">
+                    <strong>3. Trigger Strategies</strong>
+                    <p className="text-sm mt-1">Suppliers punish stealing by refusing future business. In repeated games, 
+                    the threat of lost future profits keeps firms honest. Hegemons can coordinate these threats.</p>
                   </div>
                 </div>
               </div>
-            );
-          };
+            }
+            advanced={
+              <div>
+                <p className="mb-3">Formal structure:</p>
+                <Formula explanation="Firm i in country n uses inputs from set Jᵢ and local factors to produce output">
+                  yᵢ = fᵢ(xᵢ, ℓᵢ, z)
+                </Formula>
+                <p className="text-sm mb-3">
+                  where xᵢ = {'{xᵢⱼ}'}ⱼ∈Jᵢ are intermediate inputs, ℓᵢ are local factors, and z captures externalities.
+                </p>
+                
+                <Formula explanation="Stage game timing: order → accept/reject → produce → pay/steal">
+                  Beginning: place order (xᵢⱼ, ℓᵢ)<br/>
+                  Middle: suppliers accept (aᵢⱼ = 1) or reject (aᵢⱼ = 0)<br/>
+                  End: firm pays or steals fraction θᵢⱼ
+                </Formula>
 
-          const ThinkAbout = ({ question, hint, id }) => (
-            <div style={{
-              backgroundColor: '#fefce8',
-              border: '1px solid #fde047',
-              borderRadius: '0.5rem',
-              padding: '1rem',
-              margin: '0.75rem 0'
-            }}>
-              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem' }}>
-                <span style={{ fontSize: '1.25rem' }}>🤔</span>
-                <div style={{ flex: 1 }}>
-                  <p style={{ fontWeight: '600', color: '#854d0e', marginBottom: '0.5rem', marginTop: 0 }}>Think About It:</p>
-                  <p style={{ color: '#1f2937', marginTop: 0 }}>{question}</p>
-                  {hint && (
-                    <>
-                      <button
-                        onClick={() => setShowHint(prev => ({ ...prev, [id]: !prev[id] }))}
-                        style={{
-                          marginTop: '0.5rem',
-                          fontSize: '0.875rem',
-                          color: '#92400e',
-                          fontWeight: '500',
-                          textDecoration: 'underline',
-                          background: 'none',
-                          border: 'none',
-                          cursor: 'pointer',
-                          padding: 0
-                        }}
-                      >
-                        {showHint[id] ? 'Hide Hint' : 'Show Hint'}
-                      </button>
-                      {showHint[id] && hint && (
-                        <div style={{
-                          marginTop: '0.5rem',
-                          padding: '0.75rem',
-                          backgroundColor: 'white',
-                          borderRadius: '0.25rem',
-                          border: '1px solid #fde047'
-                        }}>
-                          <p style={{ fontSize: '0.875rem', color: '#374151', margin: 0 }}>{hint}</p>
-                        </div>
-                      )}
-                    </>
-                  )}
+                <p className="text-sm mb-3">
+                  Subgame perfect equilibrium constructed via trigger strategies (Lemma 1) with continuation values νᵢ(Bᵢ) 
+                  where Bᵢ ⊆ Jᵢ is set of suppliers who trust firm i. Off-path values computed iteratively per Abreu et al. (1990).
+                </p>
+              </div>
+            }
+          />
+
+          <Example title="Coffee Shop Analogy (Basic Level)" color="orange">
+            <div className="text-sm">
+              <p className="mb-2">
+                <strong>Imagine a coffee shop</strong> that orders beans from Brazil and milk from Wisconsin.
+              </p>
+              <p className="mb-2">
+                <strong>The problem:</strong> The coffee shop could receive the shipment and then refuse to pay (steal). 
+                In international trade, this is hard to prevent through courts.
+              </p>
+              <p className="mb-2">
+                <strong>The solution:</strong> Suppliers say "we'll cut you off forever if you don't pay." The coffee shop 
+                pays because future coffee sales are worth more than stealing once.
+              </p>
+              <p className="font-semibold">
+                This is the baseline model: repeated relationships with trigger punishments.
+              </p>
+            </div>
+          </Example>
+
+          {difficultyLevel !== 'basic' && (
+            <div className="bg-gray-50 border border-gray-300 rounded p-4">
+              <h4 className="font-semibold text-gray-800 mb-2">Incentive Compatibility Constraint (Equation 1)</h4>
+              <Formula explanation="Firm won't steal if one-time gain is less than lost future value">
+                Σⱼ∈S θᵢⱼpⱼxᵢⱼ ≤ β[νᵢ(Jᵢ) - νᵢ(Jᵢ\S)]
+              </Formula>
+              <div className="text-sm text-gray-700 mt-2 space-y-1">
+                <p><strong>Left side:</strong> Temptation to steal from set S of suppliers (steal fraction θᵢⱼ of value pⱼxᵢⱼ)</p>
+                <p><strong>Right side:</strong> Punishment from losing access to suppliers in S (discounted future value β)</p>
+                <p><strong>Equilibrium:</strong> Constraint holds with equality when binding; slack otherwise</p>
+              </div>
+            </div>
+          )}
+
+          {difficultyLevel === 'basic' && (
+            <ThinkAbout
+              id="model-1"
+              question="If suppliers can't legally force you to pay, what stops you from always stealing?"
+              hint="Think about next time you need supplies. Would you rather steal $100 once, or have a supplier who will work with you for the next 20 years?"
+            />
+          )}
+        </div>
+      )
+    },
+
+    threats: {
+      title: "3. Joint Threats Create Power",
+      icon: "🔗",
+      content: (
+        <div className="space-y-4">
+          <Explanation
+            basic={
+              <div>
+                <p className="mb-3">
+                  <strong>Here's the key innovation of geoeconomics:</strong>
+                </p>
+                <p className="mb-3">
+                  Imagine you borrow money from a Chinese bank AND buy Chinese machinery. Normally, these are separate:
+                </p>
+                <ul className="list-disc list-inside ml-4 space-y-1 mb-3">
+                  <li>Default on the loan → bank cuts you off from future loans</li>
+                  <li>Don't pay for machinery → factory stops selling to you</li>
+                </ul>
+                <p className="mb-3">
+                  <strong>But China can coordinate these:</strong> "If you default on EITHER, we cut off BOTH."
+                </p>
+                <p className="font-semibold text-blue-900">
+                  This is WAY more powerful! Now you have much more to lose from cheating on any single relationship.
+                </p>
+              </div>
+            }
+            intermediate={
+              <div>
+                <p className="mb-3">
+                  <strong>Individual triggers:</strong> Stealing from supplier j causes j to cut you off<br/>
+                  <strong>Joint triggers:</strong> Stealing from j OR k causes BOTH to cut you off
+                </p>
+                <p className="mb-3">
+                  This creates a "pressure point" (Definition: joint threat that strictly increases target's profits by relaxing constraints).
+                </p>
+                <p className="mb-3">
+                  <strong>Why this matters:</strong> The relaxed constraints create "slack" that the hegemon can exploit by demanding:
+                </p>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                  <li>Transfers (monetary payments)</li>
+                  <li>Wedges (restrictions on which inputs to buy)</li>
+                  <li>Political concessions</li>
+                </ul>
+              </div>
+            }
+            advanced={
+              <div>
+                <Formula explanation="With joint threats, constraints for individual suppliers are replaced by a single joint constraint">
+                  Individual: θᵢⱼpⱼxᵢⱼ ≤ β[νᵢ(Jᵢ) - νᵢ(Jᵢ\{'{j}'})]  AND  θᵢₖpₖxᵢₖ ≤ β[νᵢ(Jᵢ) - νᵢ(Jᵢ\{'{k}'})]<br/>
+                  Joint: θᵢⱼpⱼxᵢⱼ + θᵢₖpₖxᵢₖ ≤ β[νᵢ(Jᵢ) - νᵢ(Jᵢ\{'{j,k}'})]
+                </Formula>
+                <p className="text-sm mb-3">
+                  <strong>Lemma 1</strong> characterizes partition Sᵢ of Jᵢ such that IC holds for all stealing actions iff it 
+                  holds for Σ(Sᵢ). Joint threats create coarser partition S'ᵢ, expanding feasible set.
+                </p>
+                <p className="text-sm mb-3">
+                  <strong>Proposition 1:</strong> Hegemon always offers maximal joint threats S'ᵢ = S̄'ᵢ, consolidating all feasible 
+                  threats SDᵢ = ∪S∈SDᵢS into single stealing action. This maximizes Vi(S'ᵢ) and slack in participation constraint.
+                </p>
+              </div>
+            }
+          />
+
+          <div className="bg-white border-2 border-blue-500 rounded-lg p-4">
+            <h3 className="font-bold text-blue-900 mb-3">Interactive Simulation: Belt & Road Initiative</h3>
+            <p className="text-sm text-gray-700 mb-4">
+              China lends money to developing countries AND supplies infrastructure goods. See how joint threats enable more borrowing.
+            </p>
+
+            <div className="grid md:grid-cols-2 gap-4">
+              <div className="bg-gray-50 p-4 rounded">
+                <h4 className="font-semibold mb-3 text-gray-800">Adjust Parameters</h4>
+                <Slider
+                  label="Loan Amount"
+                  value={loanAmount}
+                  onChange={setLoanAmount}
+                  min={50}
+                  max={200}
+                  step={10}
+                  unit="M"
+                />
+                <Slider
+                  label="Trade Value (infrastructure)"
+                  value={tradeValue}
+                  onChange={setTradeValue}
+                  min={20}
+                  max={150}
+                  step={10}
+                  unit="M"
+                />
+                <Slider
+                  label="Default Cost (θ)"
+                  value={defaultCost}
+                  onChange={setDefaultCost}
+                  min={0.1}
+                  max={0.9}
+                  step={0.1}
+                />
+                <Slider
+                  label="Discount Rate (β)"
+                  value={discountRate}
+                  onChange={setDiscountRate}
+                  min={0.7}
+                  max={0.98}
+                  step={0.02}
+                />
+
+                <div className="mt-3 space-y-2">
+                  <button
+                    onClick={() => setThreatScenario('individual')}
+                    className={`w-full p-2 rounded font-medium ${
+                      threatScenario === 'individual' 
+                        ? 'bg-red-500 text-white' 
+                        : 'bg-gray-200 text-gray-700'
+                    }`}
+                  >
+                    Individual Threats
+                  </button>
+                  <button
+                    onClick={() => setThreatScenario('joint')}
+                    className={`w-full p-2 rounded font-medium ${
+                      threatScenario === 'joint' 
+                        ? 'bg-green-500 text-white' 
+                        : 'bg-gray-200 text-gray-700'
+                    }`}
+                  >
+                    Joint Threats (BRI)
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <div className={`p-4 rounded-lg ${
+                  threatResults.individualBinding ? 'bg-red-50 border-2 border-red-400' : 'bg-green-50 border-2 border-green-400'
+                }`}>
+                  <h4 className="font-semibold text-gray-800 mb-2">Loan Constraint (Individual)</h4>
+                  <p className="text-sm mb-2">
+                    Can steal: <span className="font-mono">${(defaultCost * loanAmount).toFixed(1)}M</span>
+                  </p>
+                  <p className="text-sm mb-2">
+                    Lost future value: <span className="font-mono">${(discountRate * loanAmount * 0.5).toFixed(1)}M</span>
+                  </p>
+                  <p className="font-bold text-lg">
+                    {threatResults.individualBinding ? '🔴 BINDING - Limited borrowing' : '🟢 SLACK - Can borrow more'}
+                  </p>
+                </div>
+
+                {threatScenario === 'joint' && (
+                  <div className="p-4 rounded-lg bg-blue-50 border-2 border-blue-500">
+                    <h4 className="font-semibold text-blue-900 mb-2">Joint Threat Power</h4>
+                    <p className="text-sm mb-2">
+                      Additional punishment from losing trade: <span className="font-mono">${tradeValue.toFixed(1)}M</span>
+                    </p>
+                    <p className="text-sm mb-2">
+                      Total future value at risk: <span className="font-mono">
+                        ${(discountRate * (loanAmount * 0.5 + tradeValue)).toFixed(1)}M
+                      </span>
+                    </p>
+                    {threatResults.canBorrowMore && (
+                      <div className="mt-2 p-2 bg-green-100 rounded">
+                        <p className="font-bold text-green-900">
+                          ✓ Can now support <span className="text-xl">${(loanAmount * 1.3).toFixed(0)}M</span> loan!
+                        </p>
+                        <p className="text-xs text-gray-700 mt-1">
+                          Joint threat created ${threatResults.jointSlack.toFixed(1)}M additional slack
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                <div className="bg-purple-50 border border-purple-300 rounded p-3">
+                  <p className="text-sm font-semibold text-purple-900 mb-1">
+                    {threatScenario === 'joint' ? 'With BRI Joint Threats:' : 'Without Joint Threats:'}
+                  </p>
+                  <p className="text-xs text-gray-700">
+                    {threatScenario === 'joint' 
+                      ? 'China can demand larger loans AND political concessions by making trade relationship endogenous collateral. The developing country values combined relationship more than sum of parts.'
+                      : 'Loan and trade are separate. Default only loses the loan relationship. Borrowing capacity is limited by individual constraint.'}
+                  </p>
                 </div>
               </div>
             </div>
-          );
+          </div>
 
-          const Formula = ({ children, explanation }) => (
-            <div style={{
-              backgroundColor: '#f9fafb',
-              borderLeft: '4px solid #9ca3af',
-              padding: '0.75rem',
-              margin: '0.5rem 0',
-              borderRadius: '0 0.25rem 0.25rem 0'
-            }}>
-              <div style={{ fontFamily: 'monospace', fontSize: '0.875rem', color: '#1f2937', marginBottom: '0.25rem' }}>{children}</div>
-              {explanation && difficultyLevel !== 'advanced' && (
-                <div style={{
-                  fontSize: '0.75rem',
-                  color: '#4b5563',
-                  marginTop: '0.5rem',
-                  borderTop: '1px solid #d1d5db',
-                  paddingTop: '0.5rem'
-                }}>
-                  {explanation}
-                </div>
-              )}
-            </div>
-          );
+          {difficultyLevel === 'basic' && (
+            <ThinkAbout
+              id="threats-1"
+              question="Why does China gain more power by linking loans and trade together, rather than offering them separately?"
+              hint="If they're separate, defaulting on a loan only loses future loans. If they're linked, defaulting on a loan means you also lose future trade. Which is scarier?"
+            />
+          )}
 
-          const Slider = ({ label, value, onChange, min, max, step, unit = '' }) => (
-            <div style={{ marginBottom: '0.75rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.25rem' }}>
-                <label style={{ fontSize: '0.875rem', fontWeight: '500', color: '#374151' }}>{label}</label>
-                <span style={{
-                  fontSize: '0.875rem',
-                  fontFamily: 'monospace',
-                  backgroundColor: '#dbeafe',
-                  padding: '0.125rem 0.5rem',
-                  borderRadius: '0.25rem'
-                }}>
-                  {value}{unit}
-                </span>
+          {difficultyLevel !== 'basic' && (
+            <Example title="Mathematical Insight: Why Joint Threats Dominate" color="indigo">
+              <div className="text-sm space-y-2">
+                <p>
+                  <strong>Proposition 1:</strong> Maximal joint threats are always weakly optimal because they expand the 
+                  feasible set without changing on-path behavior.
+                </p>
+                <p className="font-mono text-xs bg-white p-2 rounded">
+                  If (xᵢ, ℓᵢ) is IC under Sᵢ with transfers Tᵢ, it's also IC under S'ᵢ with same Tᵢ.<br/>
+                  But S'ᵢ may allow additional allocations that Sᵢ did not.
+                </p>
+                <p>
+                  Intuitively: joint threats never hurt (can always implement individual-threat allocation) 
+                  and sometimes help (by relaxing binding constraints through threat coordination).
+                </p>
               </div>
-              <input
-                type="range"
-                min={min}
-                max={max}
-                step={step}
-                value={value}
-                onChange={(e) => onChange(parseFloat(e.target.value))}
-                style={{
-                  width: '100%',
-                  height: '0.5rem',
-                  backgroundColor: '#bfdbfe',
-                  borderRadius: '0.5rem',
-                  appearance: 'none',
-                  cursor: 'pointer'
-                }}
+            </Example>
+          )}
+        </div>
+      )
+    },
+
+    power: {
+      title: "4. Two Types of Power",
+      icon: "⚡",
+      content: (
+        <div className="space-y-4">
+          <div className="grid md:grid-cols-2 gap-4">
+            <div className="bg-gradient-to-br from-red-50 to-orange-50 border-2 border-red-400 rounded-lg p-5">
+              <h3 className="text-xl font-bold text-red-900 mb-3">🎯 Micro-Power</h3>
+              
+              <Explanation
+                basic={
+                  <div className="text-sm space-y-2">
+                    <p><strong>What it is:</strong> How much you can demand before someone walks away</p>
+                    <p><strong>Example:</strong> You can ask your friend for $10. Maybe $50. Probably not $1000—they'd say no.</p>
+                    <p><strong>In geoeconomics:</strong> How much the US can demand from a European bank before the bank decides 
+                    "forget it, we'll do without US markets"</p>
+                    <p className="font-semibold text-red-800">
+                      The power comes from joint threats making your relationship MORE valuable than the outside option.
+                    </p>
+                  </div>
+                }
+                intermediate={
+                  <div className="text-sm space-y-2">
+                    <p><strong>Definition:</strong> Maximum private cost to target that keeps participation constraint satisfied:</p>
+                    <p className="font-mono text-xs bg-white p-2 rounded">Vi(Γᵢ) ≥ Vi(Sᵢ)</p>
+                    <p><strong>Sources:</strong></p>
+                    <ul className="list-disc list-inside ml-2 space-y-1">
+                      <li>Joint threats creating slack: Vi(S'ᵢ) - Vi(Sᵢ)</li>
+                      <li>Widely-used inputs with poor substitutes</li>
+                      <li>High value-added relationships</li>
+                    </ul>
+                    <p className="font-semibold">
+                      Measured by how much additional demand target will accept before rejecting contract
+                    </p>
+                  </div>
+                }
+                advanced={
+                  <div className="text-sm space-y-2">
+                    <Formula>
+                      Micro-Power = max{'{T, τ}'} s.t. Vi(S'ᵢ, T, τ) ≥ Vi(Sᵢ)
+                    </Formula>
+                    <p>
+                      <strong>Proposition 1:</strong> Maximized by offering S'ᵢ = S̄'ᵢ (maximal joint threats)
+                    </p>
+                    <p>
+                      <strong>Proposition 6:</strong> In separable production, pressure points exist iff λᵢS ≠ λᵢS' 
+                      for some S, S' in joint threat (Lagrange multipliers differ → slack redistribution creates value)
+                    </p>
+                    <p className="font-mono text-xs bg-white p-2 rounded">
+                      Appendix B.3.2: With CES production, loss ∝ expenditure shares × (1/(σ-1)) × returns to scale
+                    </p>
+                  </div>
+                }
               />
             </div>
-          );
 
-          // Section content would go here - I'll include just the intro for now to keep this manageable
-          // The full version would include all 8 sections
+            <div className="bg-gradient-to-br from-blue-50 to-indigo-50 border-2 border-blue-400 rounded-lg p-5">
+              <h3 className="text-xl font-bold text-blue-900 mb-3">🕸️ Macro-Power</h3>
+              
+              <Explanation
+                basic={
+                  <div className="text-sm space-y-2">
+                    <p><strong>What it is:</strong> Changing one thing to affect everything else</p>
+                    <p><strong>Example:</strong> You convince your friend group to stop using TikTok. Now it's less fun for 
+                    everyone else, so even people you didn't talk to also stop using it.</p>
+                    <p><strong>In geoeconomics:</strong> US pressures Europe to stop using Huawei. This makes Huawei less valuable 
+                    in Asia too (network effects), so Asian countries also reduce usage—even though US never talked to them.</p>
+                    <p className="font-semibold text-blue-800">
+                      The power comes from how your demands ripple through the whole economy.
+                    </p>
+                  </div>
+                }
+                intermediate={
+                  <div className="text-sm space-y-2">
+                    <p><strong>Definition:</strong> Social value to hegemon of demanded actions, accounting for network effects:</p>
+                    <p className="font-mono text-xs bg-white p-2 rounded">
+                      Value = Direct benefit + Amplified indirect effects
+                    </p>
+                    <p><strong>Amplification through:</strong></p>
+                    <ul className="list-disc list-inside ml-2 space-y-1">
+                      <li>Production externalities (Ψᶻ Leontief inverse)</li>
+                      <li>Price changes propagating through network</li>
+                      <li>Strategic complementarities between sectors</li>
+                    </ul>
+                    <p className="font-semibold">
+                      Measured by ηᵢ: shadow value of having power over sector i
+                    </p>
+                  </div>
+                }
+                advanced={
+                  <div className="text-sm space-y-2">
+                    <Formula>
+                      Macro-Power: ηᵢ = marginal value of slack in participation constraint
+                    </Formula>
+                    <p>
+                      <strong>Proposition 2:</strong> Network amplification via generalized Leontief:
+                    </p>
+                    <Formula>
+                      dz*/de = Ψᶻ[∂x*/∂e + (∂x*/∂P)(dP/de)]<br/>
+                      where Ψᶻ = (I - ∂x*/∂z*)⁻¹
+                    </Formula>
+                    <p>
+                      <strong>Proposition 3:</strong> Optimal wedge τ*ᵢⱼ = -Eᵢⱼ/ηᵢ balances direct externality εᶻᵢⱼ, 
+                      indirect network effect εᶻNC(dzNC/dzᵢⱼ), and price effects εᴾₘ(dPₘ/dzᵢⱼ)
+                    </p>
+                  </div>
+                }
+              />
+            </div>
+          </div>
 
-          const sections = {
-            intro: {
-              title: "1. What is Geoeconomics?",
-              icon: "🌍",
-              content: (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                  <Explanation
-                    basic={
-                      <div>
-                        <p style={{ fontSize: '1.125rem', marginBottom: '0.75rem' }}>
-                          <strong>Imagine you're the US government.</strong> You want Iran to stop developing certain weapons...
-                        </p>
-                        {/* Rest of basic explanation */}
-                      </div>
-                    }
-                    intermediate={<div><p>Geoeconomics is the strategic use of economic interdependence...</p></div>}
-                    advanced={<div><p>This paper provides the first formal microeconomic foundation...</p></div>}
-                  />
+          <div className="bg-purple-50 border-2 border-purple-400 rounded-lg p-5 mt-4">
+            <h3 className="font-bold text-purple-900 mb-3">🔗 How Micro and Macro Interact</h3>
+            <Explanation
+              basic={
+                <div className="text-sm">
+                  <p className="mb-2">
+                    <strong>Think of it this way:</strong>
+                  </p>
+                  <p className="mb-2">
+                    <strong>Micro-Power</strong> = How much you can demand from person X<br/>
+                    <strong>Macro-Power</strong> = How much demanding from person X affects persons Y and Z
+                  </p>
+                  <p className="font-semibold text-purple-800">
+                    The hegemon wants Micro-Power over people who create Macro-Power effects!
+                  </p>
+                  <p className="text-xs text-gray-600 mt-2">
+                    Example: US wants power over European tech firms not just to extract money, but because European decisions 
+                    affect global technology adoption through network effects.
+                  </p>
                 </div>
-              )
+              }
+              intermediate={
+                <div className="text-sm space-y-2">
+                  <p>
+                    The hegemon particularly values having <strong>Micro-Power</strong> (slack in participation constraints) 
+                    over sectors that generate <strong>Macro-Power</strong> (large network effects).
+                  </p>
+                  <p className="bg-white p-3 rounded">
+                    <strong>Why?</strong> Targets only consider private costs when deciding whether to accept demands. 
+                    But hegemon captures social value through network effects. This wedge between private cost and social 
+                    value is the source of extraction.
+                  </p>
+                  <p>
+                    Formally: ηᵢ measures marginal value of power over i. High when |Eᵢⱼ| large relative to |τᵢⱼ| 
+                    (desired control exceeds actual control → uncorrected externality → high value of more power).
+                  </p>
+                </div>
+              }
+              advanced={
+                <div className="text-sm space-y-2">
+                  <p className="font-mono text-xs bg-white p-2 rounded">
+                    ηᵢ = -Eᵢⱼ/τ*ᵢⱼ where Eᵢⱼ = εᶻᵢⱼ + εᶻNC·Ψᶻ·(∂xNC/∂zᵢⱼ) + εᴾₘ·(∂Pₘ/∂zᵢⱼ)
+                  </p>
+                  <p>
+                    Shadow value ηᵢ reflects total benefit of power: direct transfers + externality correction + building 
+                    power over other sectors. Hegemon exploits that targets internalize only direct costs while hegemon 
+                    captures amplified social value.
+                  </p>
+                  <p>
+                    <strong>Constrained inefficiency (Proposition 4):</strong> Hegemon provides maximal enforcement but 
+                    destroys value through rent extraction and equilibrium manipulation relative to global planner.
+                  </p>
+                </div>
+              }
+            />
+          </div>
+
+          {difficultyLevel === 'basic' && (
+            <ThinkAbout
+              id="power-1"
+              question="Can you think of a situation where someone has high Micro-Power but low Macro-Power? What about the reverse?"
+              hint="Micro-Power: maybe you owe your landlord money (they can evict you). But kicking you out doesn't affect many other people. Macro-Power: a central bank changing interest rates affects everyone, even though it doesn't directly threaten anyone."
+            />
+          )}
+        </div>
+      )
+    },
+
+    strategic: {
+      title: "5. Strategic Sectors",
+      icon: "🎯",
+      content: (
+        <div className="space-y-4">
+          <Explanation
+            basic={
+              <div>
+                <p className="mb-3">
+                  Not all sectors are equally important for geoeconomic power. Some are <strong>"strategic"</strong> - 
+                  but what does that mean?
+                </p>
+                <p className="mb-3">
+                  The paper identifies TWO different ways a sector can be strategic:
+                </p>
+                <div className="grid md:grid-cols-2 gap-3">
+                  <div className="bg-red-50 border-2 border-red-300 rounded p-3">
+                    <h4 className="font-bold text-red-900 mb-1">Strategic for Threats</h4>
+                    <p className="text-sm">Good for making powerful threats that targets can't ignore</p>
+                    <p className="text-xs text-gray-600 mt-2">Example: Oil, semiconductors, dollar payments</p>
+                  </div>
+                  <div className="bg-blue-50 border-2 border-blue-300 rounded p-3">
+                    <h4 className="font-bold text-blue-900 mb-1">Strategic for Influence</h4>
+                    <p className="text-sm">Good for affecting the whole economy through network effects</p>
+                    <p className="text-xs text-gray-600 mt-2">Example: Finance, R&D, IT platforms</p>
+                  </div>
+                </div>
+              </div>
             }
-            // ... other sections would follow the same pattern
-          };
-
-          return (
-            <div style={{
-              maxWidth: '72rem',
-              margin: '0 auto',
-              padding: '1.5rem',
-              background: 'linear-gradient(to bottom right, #f9fafb, #eff6ff)',
-              minHeight: '100vh'
-            }}>
-              {/* Header */}
-              <div style={{
-                background: 'linear-gradient(to right, #2563eb, #4f46e5, #7c3aed)',
-                color: 'white',
-                padding: '2rem',
-                borderRadius: '0.75rem',
-                marginBottom: '1.5rem',
-                boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1)'
-              }}>
-                <h1 style={{ fontSize: '2.25rem', fontWeight: 'bold', marginBottom: '0.75rem', marginTop: 0 }}>
-                  A Framework for Geoeconomics
-                </h1>
-                <p style={{ color: '#bfdbfe', fontSize: '1.125rem', marginBottom: '0.5rem' }}>
-                  Clayton, Maggiori & Schreger (2025)
-                </p>
-                <p style={{ fontSize: '0.875rem', color: '#dbeafe', maxWidth: '48rem', margin: 0 }}>
-                  Explore how countries use economic relationships to achieve geopolitical goals through interactive simulations
-                </p>
-              </div>
-
-              <DifficultyToggle />
-
-              <div style={{
-                backgroundColor: 'white',
-                borderRadius: '0.75rem',
-                boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1)',
-                padding: '2rem'
-              }}>
-                <div style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.75rem',
-                  marginBottom: '1.5rem',
-                  paddingBottom: '1rem',
-                  borderBottom: '2px solid #bfdbfe'
-                }}>
-                  <div style={{ fontSize: '2.25rem' }}>🌍</div>
-                  <h2 style={{ fontSize: '1.875rem', fontWeight: 'bold', color: '#1f2937', margin: 0 }}>
-                    1. What is Geoeconomics?
-                  </h2>
-                </div>
+            intermediate={
+              <div className="space-y-3">
+                <p className="font-semibold text-lg">Sectors can be strategic in TWO distinct dimensions:</p>
                 
-                {sections.intro.content}
+                <div className="bg-red-50 border-l-4 border-red-500 p-4 rounded-r">
+                  <h4 className="font-bold text-red-900 mb-2">Micro-Strategic (Building Threats)</h4>
+                  <p className="text-sm mb-2">Characteristics:</p>
+                  <ul className="text-sm list-disc list-inside ml-2 space-y-1">
+                    <li>Widely used inputs (high expenditure share Ω)</li>
+                    <li>Few substitutes (low elasticity σ)</li>
+                    <li>High value-added</li>
+                    <li>Weak enforcement elsewhere (high θ for alternatives)</li>
+                  </ul>
+                  <p className="text-sm mt-2 font-semibold">
+                    Threatening to cut these off creates large ν(J) - ν(J\S) → high Micro-Power
+                  </p>
+                </div>
+
+                <div className="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-r">
+                  <h4 className="font-bold text-blue-900 mb-2">Macro-Strategic (Shaping Equilibrium)</h4>
+                  <p className="text-sm mb-2">Characteristics:</p>
+                  <ul className="text-sm list-disc list-inside ml-2 space-y-1">
+                    <li>Central in production network (many links)</li>
+                    <li>Large Leontief inverse entries (Ψᶻ amplification)</li>
+                    <li>Strategic complementarities (externalities ξ)</li>
+                    <li>Affects sectors hegemon can't control</li>
+                  </ul>
+                  <p className="text-sm mt-2 font-semibold">
+                    Demanding actions here creates large network effects → high Macro-Power (ηᵢ)
+                  </p>
+                </div>
+              </div>
+            }
+            advanced={
+              <div className="space-y-3">
+                <p>Strategic value is <strong>endogenous</strong> to equilibrium configuration. Micro-strategic sectors maximize 
+                pressure point: arg max Vi(S'ᵢ) - Vi(Sᵢ). Macro-strategic sectors maximize equilibrium influence via Leontief inverse.</p>
+                
+                <Formula>
+                  Micro-Strategic: max loss from cutting off<br/>
+                  ≈ (ξ/(1-ξ)) · Σₖ Ωₖ·ωₖ/(σₖ-1) [CES case, Appendix B.3.2]
+                </Formula>
+
+                <Formula>
+                  Macro-Strategic: high ηᵢ when |Eᵢⱼ/τᵢⱼ| large<br/>
+                  Eᵢⱼ = εᶻᵢⱼ + Ψᶻ·εᶻNC·(∂xNC/∂zᵢⱼ) + εᴾₘ·(dPₘ/dzᵢⱼ)
+                </Formula>
+
+                <p className="text-sm bg-yellow-50 border border-yellow-300 rounded p-3">
+                  <strong>Critical insight (Schelling 1958):</strong> Strategic ≠ intrinsic sector property. It's defined relative 
+                  to equilibrium. Controlling one gas variety: non-strategic (substitutes exist). Controlling ALL via joint threats: 
+                  strategic (no substitutes).
+                </p>
+              </div>
+            }
+          />
+
+          <div className="bg-white border-2 border-gray-300 rounded-lg p-5 mt-4">
+            <h3 className="font-bold text-gray-800 mb-4">Examples of Strategic Sectors</h3>
+            <div className="grid md:grid-cols-2 gap-4">
+              <div>
+                <h4 className="font-semibold text-red-800 mb-3">🎯 Micro-Strategic Examples</h4>
+                <div className="space-y-3">
+                  <div className="bg-red-50 p-3 rounded">
+                    <div className="font-semibold text-sm mb-1">💎 Rare Earth Elements</div>
+                    <div className="text-xs text-gray-700">
+                      • China controls ~70% of production<br/>
+                      • Essential for electronics, defense<br/>
+                      • Very few substitutes (low σ)<br/>
+                      • Cutting off creates large losses
+                    </div>
+                  </div>
+                  <div className="bg-red-50 p-3 rounded">
+                    <div className="font-semibold text-sm mb-1">💵 SWIFT/Dollar Clearing</div>
+                    <div className="text-xs text-gray-700">
+                      • Necessary for international transactions<br/>
+                      • Network effects create natural monopoly<br/>
+                      • No real substitute for dollar clearing<br/>
+                      • Banks cannot operate globally without access
+                    </div>
+                  </div>
+                  <div className="bg-red-50 p-3 rounded">
+                    <div className="font-semibold text-sm mb-1">💻 Advanced Semiconductors</div>
+                    <div className="text-xs text-gray-700">
+                      • Few producers (TSMC, Samsung, Intel)<br/>
+                      • Essential for all modern technology<br/>
+                      • Takes years to build alternative capacity<br/>
+                      • High capital costs create barriers
+                    </div>
+                  </div>
+                </div>
               </div>
 
-              <div style={{
-                marginTop: '1.5rem',
-                textAlign: 'center',
-                color: '#6b7280',
-                fontSize: '0.875rem'
-              }}>
-                <p>Interactive explorer created with Claude AI • Based on Clayton, Maggiori & Schreger (2025)</p>
+              <div>
+                <h4 className="font-semibold text-blue-800 mb-3">🕸️ Macro-Strategic Examples</h4>
+                <div className="space-y-3">
+                  <div className="bg-blue-50 p-3 rounded">
+                    <div className="font-semibold text-sm mb-1">🏦 Financial Services</div>
+                    <div className="text-xs text-gray-700">
+                      • Intermediates between all sectors<br/>
+                      • Central node in economic network<br/>
+                      • Restrictions propagate everywhere<br/>
+                      • High Ψᶻ amplification effects
+                    </div>
+                  </div>
+                  <div className="bg-blue-50 p-3 rounded">
+                    <div className="font-semibold text-sm mb-1">🔬 R&D and Knowledge</div>
+                    <div className="text-xs text-gray-700">
+                      • Spillovers to many downstream sectors<br/>
+                      • Strategic complementarities in innovation<br/>
+                      • Affects long-term technological trajectory<br/>
+                      • Network effects in technology adoption
+                    </div>
+                  </div>
+                  <div className="bg-blue-50 p-3 rounded">
+                    <div className="font-semibold text-sm mb-1">📡 5G Infrastructure</div>
+                    <div className="text-xs text-gray-700">
+                      • Platform for many future applications<br/>
+                      • Strong network externalities (standards)<br/>
+                      • One firm's choice affects others' value<br/>
+                      • High ξᵢⱼ in external economies formulation
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
-          );
-        };
+          </div>
 
-        const root = ReactDOM.createRoot(document.getElementById('root'));
-        root.render(<GeoeconomicsExplorer />);
-    </script>
-</body>
-</html>
+          <Example title="Key Insight: Context Matters!" color="yellow">
+            <Explanation
+              basic={
+                <div className="text-sm">
+                  <p className="mb-2">
+                    <strong>Natural gas example:</strong>
+                  </p>
+                  <p className="mb-2">
+                    <strong>Scenario 1:</strong> Russia controls one type of natural gas, but Qatar and US also sell gas to Europe. 
+                    → Not very strategic (buyers can switch)
+                  </p>
+                  <p className="mb-2">
+                    <strong>Scenario 2:</strong> Russia coordinates with Qatar and US to create joint threat: "Buy from us OR NONE OF US will sell to you." 
+                    → Highly strategic (no alternatives)
+                  </p>
+                  <p className="font-semibold text-yellow-900">
+                    Same physical product, totally different strategic value depending on coordination!
+                  </p>
+                </div>
+              }
+              intermediate={
+                <div className="text-sm">
+                  <p className="mb-2">
+                    Strategic value depends on equilibrium structure, not just sector characteristics:
+                  </p>
+                  <ul className="list-disc list-inside ml-2 space-y-1 mb-2">
+                    <li><strong>Substitutability:</strong> Strategic if few alternatives available in equilibrium</li>
+                    <li><strong>Enforcement:</strong> Strategic if alternative sources also poorly enforced</li>
+                    <li><strong>Coordination:</strong> Strategic if hegemon can coordinate threats across substitutes</li>
+                    <li><strong>Network position:</strong> Strategic if central in actual trade network</li>
+                  </ul>
+                  <p>
+                    This explains why empirical work must measure power based on observed network and threat structure, 
+                    not just sector characteristics in isolation.
+                  </p>
+                </div>
+              }
+              advanced={
+                <p className="text-sm">
+                  Proposition 6 formalizes: In separable production, pressure point exists iff λᵢS ≠ λᵢS' for some constraints 
+                  (multipliers differ). This is endogenous to equilibrium prices, enforcement parameters θᵢⱼ, and which sectors 
+                  hegemon controls. Strategic value = f(equilibrium structure, network topology, hegemon's control set). 
+                  Cannot be determined ex-ante from sector technology alone - requires full equilibrium solution.
+                </p>
+              }
+            />
+          </Example>
+
+          {difficultyLevel === 'basic' && (
+            <ThinkAbout
+              id="strategic-1"
+              question="Is your smartphone strategic? Think about both definitions: (1) for building threats, (2) for influencing the whole economy"
+              hint="For threats: pretty substitutable - many phone makers. For influence: the App Store ecosystem affects developers, advertisers, payment companies... Maybe macro-strategic but not micro-strategic?"
+            />
+          )}
+        </div>
+      )
+    },
+
+    huawei: {
+      title: "6. Application: Huawei",
+      icon: "📡",
+      content: (
+        <div className="space-y-4">
+          <Explanation
+            basic={
+              <div>
+                <p className="mb-3">
+                  <strong>The Situation:</strong> Around 2018-2020, the US pressured European countries not to use Huawei equipment 
+                  for their 5G networks, claiming security concerns.
+                </p>
+                <p className="mb-3">
+                  <strong>The Puzzle:</strong> Why did the US care so much about European choices? They weren't trying to prevent 
+                  Huawei in the US (already done) - they wanted to stop Huawei in OTHER countries.
+                </p>
+                <p className="mb-3 font-semibold text-blue-900">
+                  <strong>The Answer (from this model):</strong> Network effects! When fewer people use Huawei technology, it becomes 
+                  LESS valuable for everyone else. By pressuring Europe, the US made Huawei less attractive even in countries it 
+                  couldn't directly pressure (like in Asia or Africa).
+                </p>
+              </div>
+            }
+            intermediate={
+              <div>
+                <p className="mb-3">
+                  This application demonstrates <strong>Macro-Power</strong> through network amplification.
+                </p>
+                
+                <div className="bg-blue-50 border border-blue-300 rounded p-4 mb-3">
+                  <h4 className="font-semibold text-blue-900 mb-2">Key Features of the Model:</h4>
+                  <ul className="text-sm list-disc list-inside space-y-1">
+                    <li>Production function with external economies: fᵢH(xᵢH, zᴴ) = AᵢH(zᴴ)·gᵢH(xᵢH)</li>
+                    <li>Strategic complementarities: ∂AᵢH/∂zⱼH > 0 (my productivity increases when you use more)</li>
+                    <li>US can pressure some European sectors (i), not others (j)</li>
+                    <li>US imposes positive tax τᵢH > 0 on sector i using Huawei</li>
+                  </ul>
+                </div>
+
+                <p className="mb-3">
+                  <strong>The mechanism:</strong> US tax reduces zᵢH → reduces AⱼH via externalities → sector j voluntarily 
+                  reduces zⱼH even without direct pressure → multiplied effects through network.
+                </p>
+              </div>
+            }
+            advanced={
+              <div>
+                <Formula explanation="Production has external economies of scale">
+                  fᵢH(xᵢH, zᴴ) = AᵢH(zᴴ)·gᵢH(xᵢH) where ∂AᵢH/∂zⱼH > 0
+                </Formula>
+
+                <p className="text-sm mb-3">
+                  Section 4.1 analyzes two-sector case (i pressured, j not). Network amplification:
+                </p>
+
+                <Formula>
+                  Ψᶻ·ᴺᶜ = (1 - ∂x*ⱼH/∂zⱼH)⁻¹ = γⱼ/(γⱼ - ξⱼⱼ)<br/>
+                  dzⱼH/dzᵢH = (ξⱼᵢ/(γⱼ - ξⱼⱼ))·(zⱼH/zᵢH)
+                </Formula>
+
+                <p className="text-sm mb-3">
+                  where ξᵢⱼ = (zⱼH/AᵢH)·(∂AᵢH/∂zⱼH) is elasticity of productivity to externality.
+                </p>
+
+                <Formula>
+                  Optimal tax (from Eq. 5 in paper):<br/>
+                  τᵢH = -(1/ηᵢ)[∂um/∂zᵢH + Building Power + Network Term·(dzⱼH/dzᵢH)]
+                </Formula>
+
+                <p className="text-sm">
+                  Third term is key: US values reducing zᵢH not just for direct effect, but for induced reduction in zⱼH. 
+                  Higher network effects (ξⱼᵢ, ξⱼⱼ) → stronger transmission → higher optimal tax. Demonstrates strategic 
+                  use of Macro-Power.
+                </p>
+              </div>
+            }
+          />
+
+          <div className="bg-white border-2 border-blue-500 rounded-lg p-5 mt-4">
+            <h3 className="font-bold text-blue-900 mb-4">Interactive Simulation: Huawei Network Effects</h3>
+            
+            <div className="grid md:grid-cols-2 gap-4">
+              <div className="bg-gray-50 p-4 rounded">
+                <h4 className="font-semibold mb-3 text-gray-800">Policy Parameters</h4>
+                
+                <Slider
+                  label="US Pressure on Europe (τᵢH)"
+                  value={europePressure}
+                  onChange={setEuropePressure}
+                  min={0}
+                  max={10}
+                  step={0.5}
+                />
+                <p className="text-xs text-gray-600 mb-3">Tax/restrictions making Huawei more expensive for European firms</p>
+
+                <Slider
+                  label="Network Strength (ξⱼᵢ)"
+                  value={networkStrength}
+                  onChange={setNetworkStrength}
+                  min={0}
+                  max={0.8}
+                  step={0.1}
+                />
+                <p className="text-xs text-gray-600 mb-3">How much Chinese firms' value depends on European adoption</p>
+
+                <Slider
+                  label="Initial Chinese Adoption (%)"
+                  value={chinaAdoption}
+                  onChange={setChinaAdoption}
+                  min={20}
+                  max={80}
+                  step={5}
+                  unit="%"
+                />
+                <p className="text-xs text-gray-600">Baseline technology adoption in sectors US can't control</p>
+              </div>
+
+              <div className="space-y-3">
+                <div className="bg-red-50 border-2 border-red-400 rounded-lg p-4">
+                  <h4 className="font-semibold text-red-900 mb-2">Direct Effect (Europe)</h4>
+                  <div className="text-3xl font-bold text-red-700 mb-1">
+                    {huaweiResults.directEffect.toFixed(1)}
+                  </div>
+                  <p className="text-xs text-gray-700">
+                    European firms reduce Huawei usage due to US pressure
+                  </p>
+                </div>
+
+                <div className="bg-orange-50 border-2 border-orange-400 rounded-lg p-4">
+                  <h4 className="font-semibold text-orange-900 mb-2">Network Effect</h4>
+                  <div className="text-3xl font-bold text-orange-700 mb-1">
+                    {huaweiResults.networkEffect.toFixed(1)}
+                  </div>
+                  <p className="text-xs text-gray-700">
+                    Reduced European adoption makes technology less valuable globally
+                  </p>
+                </div>
+
+                <div className="bg-yellow-50 border-2 border-yellow-400 rounded-lg p-4">
+                  <h4 className="font-semibold text-yellow-900 mb-2">Spillover to China</h4>
+                  <div className="text-3xl font-bold text-yellow-700 mb-1">
+                    {huaweiResults.chinaEffect.toFixed(1)}
+                  </div>
+                  <p className="text-xs text-gray-700">
+                    Chinese firms also reduce usage (even without US pressure!)
+                  </p>
+                </div>
+
+                <div className="bg-gradient-to-r from-blue-100 to-indigo-100 border-2 border-indigo-500 rounded-lg p-4">
+                  <h4 className="font-semibold text-indigo-900 mb-2">Total Impact</h4>
+                  <div className="text-4xl font-bold text-indigo-800 mb-1">
+                    {huaweiResults.totalEffect.toFixed(1)}
+                  </div>
+                  <p className="text-xs text-gray-700">
+                    {Math.abs(huaweiResults.networkEffect + huaweiResults.chinaEffect) > Math.abs(huaweiResults.directEffect) 
+                      ? '⚡ Indirect effects exceed direct effect!' 
+                      : 'Mostly direct effect'}
+                  </p>
+                </div>
+
+                <div className="bg-purple-50 border border-purple-300 rounded p-3">
+                  <p className="text-xs text-gray-700">
+                    <strong>Macro-Power in action:</strong> The US doesn't need to pressure Chinese firms directly. 
+                    By reducing European adoption, network effects make the technology less valuable for everyone. 
+                    {networkStrength > 0.3 && ' Strong network effects amplify US influence beyond direct control!'}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <Example title="Why This Is Macro-Power, Not Micro-Power" color="indigo">
+            <Explanation
+              basic={
+                <div className="text-sm">
+                  <p className="mb-2">
+                    <strong>Micro-Power would be:</strong> "Europe, if you use Huawei, we'll cut you off from our markets." 
+                    This directly threatens Europe.
+                  </p>
+                  <p className="mb-2">
+                    <strong>Macro-Power is:</strong> "Europe, stop using Huawei, which will make it less valuable for China too, 
+                    which is our real target." This shapes the whole market.
+                  </p>
+                  <p className="font-semibold">
+                    The US exploits network effects - the value of demanding action from one actor to influence others.
+                  </p>
+                </div>
+              }
+              intermediate={
+                <div className="text-sm">
+                  <p className="mb-2">
+                    Macro-Power = social value to hegemon > private cost to target. European firms consider:
+                  </p>
+                  <ul className="list-disc list-inside ml-2 space-y-1 mb-2">
+                    <li>Cost of using alternative technology</li>
+                    <li>Lost benefits from Huawei tech</li>
+                  </ul>
+                  <p className="mb-2">US considers all of that PLUS:</p>
+                  <ul className="list-disc list-inside ml-2 space-y-1 mb-2">
+                    <li>Impact on Chinese firms' decisions (dzⱼH/dzᵢH)</li>
+                    <li>Reduced Huawei market power</li>
+                    <li>Long-term technology trajectory</li>
+                    <li>National security externalities</li>
+                  </ul>
+                  <p className="font-semibold">
+                    The wedge between what Europe pays and what US gains = Macro-Power
+                  </p>
+                </div>
+              }
+              advanced={
+                <div className="text-sm">
+                  <p className="mb-2">
+                    Optimal tax τᵢH reflects Macro-Power through εᶻⱼH·(dzⱼH/dzᵢH) term in Equation 5. European firm i faces:
+                  </p>
+                  <Formula>
+                    Private cost = (pᵢ + τᵢH)xᵢH - pᵢAᵢH(zᴴ)·gᵢH(xᵢH)
+                  </Formula>
+                  <p className="mb-2">US values:</p>
+                  <Formula>
+                    Social benefit = ∂um/∂zᵢH + (∂um/∂zⱼH)·Ψᶻ·(∂xⱼH/∂zᵢH) + price effects
+                  </Formula>
+                  <p>
+                    Hegemon sets τᵢH = -Eᵢⱼ/ηᵢ to extract based on social value, which exceeds private cost whenever 
+                    network effects are strong (high Ψᶻ, ξⱼᵢ). This is constrained inefficient: creates value through 
+                    coordination but manipulates externalities in hegemon's favor.
+                  </p>
+                </div>
+              }
+            />
+          </Example>
+
+          {difficultyLevel === 'basic' && (
+            <ThinkAbout
+              id="huawei-1"
+              question="Try setting Network Strength to minimum (0). What happens to the spillover effects? Now set it to maximum (0.8). What does this tell you about when Macro-Power is strongest?"
+              hint="With no network effects, pressuring Europe only affects Europe. With strong network effects, pressuring Europe affects everyone! This is why platforms and standards are macro-strategic."
+            />
+          )}
+
+          {difficultyLevel !== 'basic' && (
+            <div className="bg-yellow-50 border-2 border-yellow-400 rounded-lg p-4 mt-4">
+              <h4 className="font-bold text-yellow-900 mb-2">📊 Empirical Implications</h4>
+              <p className="text-sm text-gray-700 mb-2">
+                To measure Macro-Power empirically, you'd need:
+              </p>
+              <ul className="text-sm list-decimal list-inside ml-2 space-y-1">
+                <li>Network structure (who sources from whom): I-O tables</li>
+                <li>Externality parameters (ξᵢⱼ): estimate from adoption patterns</li>
+                <li>Curvature (γ): estimate from demand elasticities</li>
+                <li>Hegemon's control set (Cₘ): which sectors face pressure</li>
+              </ul>
+              <p className="text-sm text-gray-700 mt-2">
+                Then compute Ψᶻ = (I - ∂x*/∂z*)⁻¹ and simulate policy effects. Hausmann et al. (2024) do similar analysis 
+                for Russia sanctions in Baqaee-Farhi framework.
+              </p>
+            </div>
+          )}
+        </div>
+      )
+    },
+
+    bri: {
+      title: "7. Application: Belt & Road",
+      icon: "🛤️",
+      content: (
+        <div className="space-y-4">
+          <Explanation
+            basic={
+              <div>
+                <p className="mb-3">
+                  <strong>China's Belt and Road Initiative (BRI):</strong> China lends money to developing countries to build 
+                  infrastructure (ports, roads, power plants), and Chinese companies often do the construction.
+                </p>
+                <p className="mb-3">
+                  <strong>The Puzzle:</strong> Many of these loans seem risky - countries might default. Why does China lend so much? 
+                  And why package lending with trade/construction?
+                </p>
+                <p className="mb-3 font-semibold text-green-900">
+                  <strong>The Answer (from this model):</strong> Combining loans and trade creates a joint threat! If you default 
+                  on the loan, you lose BOTH future loans AND future trade. This makes borrowing countries much more likely to repay.
+                </p>
+                <p>
+                  Plus, China can demand political concessions (like not recognizing Taiwan) as part of the deal.
+                </p>
+              </div>
+            }
+            intermediate={
+              <div>
+                <p className="mb-3">
+                  This application demonstrates <strong>Micro-Power</strong> through joint threats enabling activity that 
+                  wouldn't otherwise be sustainable.
+                </p>
+                
+                <div className="bg-green-50 border border-green-300 rounded p-4 mb-3">
+                  <h4 className="font-semibold text-green-900 mb-2">Model Structure:</h4>
+                  <ul className="text-sm list-disc list-inside space-y-1">
+                    <li>China has two sectors: lending (k) and manufacturing (j)</li>
+                    <li>Target country has sector i that uses both</li>
+                    <li>Loan enforcement weak (θᵢₖ > 0) → limited borrowing under individual threats</li>
+                    <li>Manufacturing well-enforced (θᵢⱼ = 0) → profitable relationship</li>
+                    <li>Joint threat: default on loan → lose manufacturing relationship too</li>
+                  </ul>
+                </div>
+
+                <p className="mb-3">
+                  <strong>Result:</strong> Borrowing capacity increases because manufacturing relationship acts as 
+                  <em>endogenous collateral</em>. More borrowing = more infrastructure = more future manufacturing needs = 
+                  more valuable to maintain relationship.
+                </p>
+              </div>
+            }
+            advanced={
+              <div>
+                <p className="text-sm mb-3">
+                  Section 4.2 formalizes. Continuation value with joint threat:
+                </p>
+                <Formula>
+                  νᵢ({'{j,k}'}) = β/(1-β)·[pᵢfᵢₖ(b') - Rb' - Tᵢ' + pᵢfᵢⱼ(x*ᵢⱼ) - pⱼx*ᵢⱼ]
+                </Formula>
+
+                <p className="text-sm mb-2">
+                  Incentive constraint under joint threat:
+                </p>
+                <Formula>
+                  θᵢₖRb + Tᵢ ≤ βνᵢ({'{j,k}'}) = β/(1-β)·[πᵢₖ(b') - Tᵢ' + π*ᵢⱼ]
+                </Formula>
+
+                <p className="text-sm mb-3">
+                  Participation constraint binds (Proposition 8: neutral sector), so:
+                </p>
+                <Formula>
+                  Tᵢ* = πᵢₖ(b*) - πᵢₖ(bᵒ)
+                </Formula>
+
+                <p className="text-sm mb-3">
+                  <strong>Proposition 7:</strong> Pressure point exists iff θᵢₖ > β/(1-β)·(1-ξ)/ξ. When it exists:
+                </p>
+                <Formula>
+                  b* = largest b ≤ bᵘ satisfying:<br/>
+                  pᵢb*ξ - (1-θᵢₖ)Rb* ≤ 1/(1-β)·[pᵢbᵒξ - Rbᵒ] + β/(1-β)·π*ᵢⱼ
+                </Formula>
+
+                <p className="text-sm">
+                  RHS increases in π*ᵢⱼ (trade relationship value) → more valuable trade enables more borrowing.
+                  China extracts surplus via T*ᵢ or political concessions (reducing target's un(z)).
+                </p>
+              </div>
+            }
+          />
+
+          <div className="bg-white border-2 border-green-500 rounded-lg p-5 mt-4">
+            <h3 className="font-bold text-green-900 mb-4">Interactive Simulation: BRI Lending Capacity</h3>
+            
+            <div className="grid md:grid-cols-2 gap-4">
+              <div className="bg-gray-50 p-4 rounded">
+                <h4 className="font-semibold mb-3 text-gray-800">BRI Parameters</h4>
+                
+                <Slider
+                  label="Loan Amount (b)"
+                  value={briLoan}
+                  onChange={setBriLoan}
+                  min={50}
+                  max={200}
+                  step={10}
+                  unit="M"
+                />
+                <p className="text-xs text-gray-600 mb-3">Size of infrastructure loan from China</p>
+
+                <Slider
+                  label="Trade Relationship Value (πᵢⱼ)"
+                  value={briTrade}
+                  onChange={setBriTrade}
+                  min={20}
+                  max={150}
+                  step={10}
+                  unit="M"
+                />
+                <p className="text-xs text-gray-600 mb-3">Annual value of manufacturing/trade with China</p>
+
+                <Slider
+                  label="Loan Enforcement (1-θᵢₖ)"
+                  value={briEnforcement}
+                  onChange={setBriEnforcement}
+                  min={0.1}
+                  max={0.9}
+                  step={0.1}
+                />
+                <p className="text-xs text-gray-600">Higher = easier to enforce loan repayment directly</p>
+
+                <div className="mt-4 bg-blue-50 border border-blue-300 rounded p-3">
+                  <p className="text-xs text-gray-700 mb-2">
+                    <strong>Interpretation:</strong>
+                  </p>
+                  <p className="text-xs text-gray-600">
+                    • Low enforcement (0.1-0.3): sovereign debt, hard to collect<br/>
+                    • Medium (0.4-0.6): some legal recourse<br/>
+                    • High (0.7-0.9): strong contract enforcement
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <div className="bg-orange-50 border-2 border-orange-400 rounded-lg p-4">
+                  <h4 className="font-semibold text-orange-900 mb-2">Without Joint Threat</h4>
+                  <p className="text-sm text-gray-700 mb-2">
+                    Borrowing capacity limited by loan enforcement alone:
+                  </p>
+                  <div className="text-2xl font-bold text-orange-700 mb-1">
+                    ${(briLoan * briEnforcement).toFixed(0)}M
+                  </div>
+                  <p className="text-xs text-gray-600">
+                    Constrained by how much lender can recover if you default
+                  </p>
+                </div>
+
+                <div className="bg-green-50 border-2 border-green-500 rounded-lg p-4">
+                  <h4 className="font-semibold text-green-900 mb-2">With BRI Joint Threat</h4>
+                  <p className="text-sm text-gray-700 mb-2">
+                    Trade relationship acts as additional collateral:
+                  </p>
+                  <div className="text-3xl font-bold text-green-700 mb-1">
+                    ${((briLoan * briEnforcement) + (briTrade * 0.8)).toFixed(0)}M
+                  </div>
+                  <p className="text-xs text-gray-600 mb-2">
+                    = Loan enforcement + discounted future trade value
+                  </p>
+                  {briTrade > 50 && (
+                    <div className="mt-2 bg-white border border-green-400 rounded p-2">
+                      <p className="text-xs font-semibold text-green-900">
+                        ✓ ${((briTrade * 0.8)).toFixed(0)}M additional capacity from joint threat!
+                      </p>
+                    </div>
+                  )}
+                </div>
+
+                <div className="bg-purple-50 border-2 border-purple-400 rounded-lg p-4">
+                  <h4 className="font-semibold text-purple-900 mb-2">China's Extraction</h4>
+                  <p className="text-sm text-gray-700 mb-2">
+                    Can demand transfers or political concessions worth:
+                  </p>
+                  <div className="text-2xl font-bold text-purple-700 mb-1">
+                    ${Math.max(0, (briTrade * 0.8) - 10).toFixed(0)}M
+                  </div>
+                  <p className="text-xs text-gray-600">
+                    = Created slack - opportunity cost to target
+                  </p>
+                </div>
+
+                <div className="bg-yellow-50 border border-yellow-300 rounded p-3">
+                  <p className="text-xs text-gray-700">
+                    <strong>Micro-Power mechanism:</strong> China creates value (enables more borrowing through joint enforcement), 
+                    then extracts some of that value through:
+                  </p>
+                  <ul className="text-xs text-gray-600 mt-1 ml-4 list-disc list-inside">
+                    <li>Higher interest rates on loans</li>
+                    <li>Mark-ups on infrastructure goods</li>
+                    <li>Political concessions (e.g., Taiwan recognition)</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <Example title="Why This Works: The Enforcement Problem" color="blue">
+            <Explanation
+              basic={
+                <div className="text-sm">
+                  <p className="mb-2">
+                    <strong>The core problem:</strong> When a country borrows money, especially from another country's government, 
+                    it can be hard to force repayment. There's no international bankruptcy court!
+                  </p>
+                  <p className="mb-2">
+                    <strong>Traditional solution:</strong> Threaten to cut off future loans. But countries can just borrow elsewhere.
+                  </p>
+                  <p className="mb-2">
+                    <strong>BRI innovation:</strong> "If you default, you lose our loans AND our construction companies won't work 
+                    with you AND our firms won't buy your exports." Much scarier!
+                  </p>
+                  <p className="font-semibold">
+                    The borrower now has way more to lose, so can credibly commit to bigger loans.
+                  </p>
+                </div>
+              }
+              intermediate={
+                <div className="text-sm">
+                  <p className="mb-2">
+                    This relates to Bulow-Rogoff (1989) impossibility: with only financial relationships, limited borrowing is possible 
+                    because countries can save to replace future credit access.
+                  </p>
+                  <p className="mb-2">
+                    BRI circumvents this by creating <strong>endogenous cost of default</strong> through real economic relationships 
+                    (trade, infrastructure). Similar to:
+                  </p>
+                  <ul className="list-disc list-inside ml-2 space-y-1 mb-2">
+                    <li>Cole-Kehoe (1998): reputation across multiple relationships</li>
+                    <li>Mendoza-Yue (2012): trade finance creates default costs</li>
+                  </ul>
+                  <p>
+                    Key difference: China <em>coordinates</em> the threat explicitly through contract design, rather than relying 
+                    on decentralized market punishment.
+                  </p>
+                </div>
+              }
+              advanced={
+                <div className="text-sm">
+                  <Formula>
+                    Individual threat: θᵢₖRbᵒ ≤ β·πᵢₖ(bᵒ')/(1-β)<br/>
+                    Joint threat: θᵢₖRb* ≤ β·[πᵢₖ(b*') + π*ᵢⱼ]/(1-β)
+                  </Formula>
+                  <p className="mb-2">
+                    RHS of joint threat includes manufacturing profits π*ᵢⱼ. This endogenously raises cost of default, enabling 
+                    b* > bᵒ when Proposition 7 condition holds.
+                  </p>
+                  <p className="mb-2">
+                    <strong>Relation to enforcement technology:</strong> Joint threats effectively lower θᵢₖ (make loan harder to default on) 
+                    by increasing punishment. Alternative interpretation: China offering "enforcement as a service" where the service 
+                    is coordinated punishment across commercial relationships.
+                  </p>
+                  <p>
+                    Welfare: Creates value by solving commitment problem, but China extracts via T*ᵢ = πᵢₖ(b*) - πᵢₖ(bᵒ). 
+                    Constrained efficient from China-target perspective, but may have negative externalities on other countries 
+                    (US loses influence, target becomes dependent on China).
+                  </p>
+                </div>
+              }
+            />
+          </Example>
+
+          {difficultyLevel === 'basic' && (
+            <ThinkAbout
+              id="bri-1"
+              question="Try setting the Trade Value very low (20M). Can China still lend much with joint threats? Now set it high (150M). What changes?"
+              hint="The trade relationship is the 'collateral' for the loan. If there's no valuable trade relationship, the joint threat doesn't add much power. But with lots of trade at stake, countries will repay to keep trading!"
+            />
+          )}
+
+          {difficultyLevel !== 'basic' && (
+            <div className="bg-indigo-50 border-2 border-indigo-400 rounded-lg p-4 mt-4">
+              <h4 className="font-bold text-indigo-900 mb-2">🔍 Empirical Evidence</h4>
+              <p className="text-sm text-gray-700 mb-2">
+                Dreher et al. (2022) document BRI patterns consistent with this model:
+              </p>
+              <ul className="text-sm list-disc list-inside ml-2 space-y-1">
+                <li>BRI loans bundled with infrastructure contracts to Chinese firms</li>
+                <li>Countries with more trade with China receive larger loans</li>
+                <li>BRI participation correlated with voting alignment with China in UN</li>
+                <li>Some evidence of "One China" policy concessions linked to BRI participation</li>
+              </ul>
+              <p className="text-sm text-gray-700 mt-2">
+                Model predicts: (1) borrowing capacity ↑ in trade volume, (2) political concessions feasible up to participation 
+                constraint, (3) joint threat creates surplus allowing for extraction. All consistent with observed patterns.
+              </p>
+            </div>
+          )}
+        </div>
+      )
+    },
+
+    efficiency: {
+      title: "8. Is This Good or Bad?",
+      icon: "⚖️",
+      content: (
+        <div className="space-y-4">
+          <Explanation
+            basic={
+              <div>
+                <p className="mb-3">
+                  Now for the big question: <strong>Is hegemonic power good or bad for the world?</strong>
+                </p>
+                <p className="mb-3">
+                  The answer from this model is: <span className="font-semibold text-yellow-800">Both! It's complicated.</span>
+                </p>
+                <div className="grid md:grid-cols-2 gap-4 my-4">
+                  <div className="bg-green-50 border-2 border-green-500 rounded-lg p-4">
+                    <h4 className="font-bold text-green-900 mb-2">✅ Good Things Hegemons Do:</h4>
+                    <ul className="text-sm list-disc list-inside space-y-1">
+                      <li>Act as "global policeman" - enforce contracts when courts can't</li>
+                      <li>Enable economic activity that wouldn't happen otherwise</li>
+                      <li>Sometimes correct negative externalities</li>
+                      <li>Provide coordination (like a strong government domestically)</li>
+                    </ul>
+                  </div>
+                  <div className="bg-red-50 border-2 border-red-500 rounded-lg p-4">
+                    <h4 className="font-bold text-red-900 mb-2">❌ Bad Things Hegemons Do:</h4>
+                    <ul className="text-sm list-disc list-inside space-y-1">
+                      <li>Extract tribute (transfers from foreign countries)</li>
+                      <li>Manipulate markets in their own favor</li>
+                      <li>Distort the economy with wedges/restrictions</li>
+                      <li>Pursue their own interests, not global welfare</li>
+                    </ul>
+                  </div>
+                </div>
+                <p className="font-semibold text-lg text-indigo-900">
+                  Net effect: Better than anarchy (no enforcement), but worse than a benevolent world government would be.
+                </p>
+              </div>
+            }
+            intermediate={
+              <div>
+                <p className="mb-3">
+                  The paper compares three scenarios:
+                </p>
+                <div className="space-y-3">
+                  <div className="bg-gray-50 border-l-4 border-gray-500 p-4 rounded-r">
+                    <h4 className="font-semibold text-gray-800 mb-2">1. No Hegemon (Baseline)</h4>
+                    <p className="text-sm mb-1"><strong>Joint threats:</strong> No coordination - only individual triggers</p>
+                    <p className="text-sm mb-1"><strong>Transfers:</strong> None</p>
+                    <p className="text-sm mb-1"><strong>Wedges:</strong> None (laissez-faire)</p>
+                    <p className="text-sm font-semibold text-gray-700">→ Limited economic activity due to enforcement problems</p>
+                  </div>
+
+                  <div className="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-r">
+                    <h4 className="font-semibold text-blue-800 mb-2">2. Hegemon (Actual)</h4>
+                    <p className="text-sm mb-1"><strong>Joint threats:</strong> Maximal coordination (Proposition 1)</p>
+                    <p className="text-sm mb-1"><strong>Transfers:</strong> Extracted from foreign firms (Proposition 3)</p>
+                    <p className="text-sm mb-1"><strong>Wedges:</strong> τᵢⱼ = -Eᵢⱼ/ηᵢ (manipulate in hegemon's favor)</p>
+                    <p className="text-sm font-semibold text-blue-700">→ More activity than baseline, but distorted allocation</p>
+                  </div>
+
+                  <div className="bg-green-50 border-l-4 border-green-500 p-4 rounded-r">
+                    <h4 className="font-semibold text-green-800 mb-2">3. Global Planner (Ideal)</h4>
+                    <p className="text-sm mb-1"><strong>Joint threats:</strong> Also maximal coordination</p>
+                    <p className="text-sm mb-1"><strong>Transfers:</strong> Zero (Tᵢ = 0, no extraction)</p>
+                    <p className="text-sm mb-1"><strong>Wedges:</strong> τᵢⱼ = -Eᵖᵢⱼ/ηᵢ (correct for global externalities)</p>
+                    <p className="text-sm font-semibold text-green-700">→ Maximum feasible activity with globally optimal allocation</p>
+                  </div>
+                </div>
+              </div>
+            }
+            advanced={
+              <div>
+                <p className="mb-3">
+                  <strong>Proposition 4:</strong> Global planner with same powers as hegemon chooses:
+                </p>
+                <Formula>
+                  S'ᵢ = S̄'ᵢ (maximal joint threats)<br/>
+                  Tᵢ = 0 ∀i<br/>
+                  (Ωₙ∂Wₙ/∂wₙ + ηᵢ)τ*ᵢⱼ = -Eᵖᵢⱼ
+                </Formula>
+                <p className="text-sm mb-3">
+                  where Eᵖᵢⱼ uses global externalities: εᶻᵖᵢⱼ = ΣₙΩₙ[∂Wₙ/∂wₙ·∂wₙ/∂zᵢⱼ + ∂uₙ/∂zᵢⱼ] + Σₖηₖ[∂Πₖ/∂zᵢⱼ - ∂Vₖ/∂zᵢⱼ]
+                </p>
+
+                <p className="mb-3">
+                  <strong>Constrained inefficiency result:</strong> Hegemon equilibrium is Pareto dominated by planner:
+                </p>
+                <ul className="text-sm list-disc list-inside ml-4 space-y-1 mb-3">
+                  <li>Both provide same enforcement (maximal joint threats) → public good</li>
+                  <li>Hegemon extracts Tᵢ > 0 which tightens IC constraints → pure deadweight loss</li>
+                  <li>Hegemon sets wedges for Eᵢⱼ (own externalities) vs planner uses Eᵖᵢⱼ (global) → misallocation</li>
+                  <li>Hegemon doesn't internalize effects on foreign consumer surplus (only via ηᵢ if binding)</li>
+                </ul>
+
+                <p className="text-sm mb-3">
+                  Welfare decomposition:
+                </p>
+                <Formula>
+                  W(hegemon) = W(no hegemon) + Enforcement gains - Transfer deadweight loss - Externality manipulation costs
+                </Formula>
+
+                <p className="text-sm">
+                  Sign of net effect ambiguous and depends on: (1) severity of commitment problems (how binding are ICs without hegemon), 
+                  (2) magnitude of externalities, (3) alignment between Eᵢⱼ and Eᵖᵢⱼ (are hegemon's interests aligned with global?).
+                  Related to "hegemonic stability theory" debate in political science.
+                </p>
+              </div>
+            }
+          />
+
+          <div className="bg-white border-2 border-purple-500 rounded-lg p-5 mt-4">
+            <h3 className="font-bold text-purple-900 mb-4">Welfare Comparison Table</h3>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="bg-purple-100">
+                    <th className="p-2 text-left">Dimension</th>
+                    <th className="p-2 text-center">No Hegemon</th>
+                    <th className="p-2 text-center">Hegemon</th>
+                    <th className="p-2 text-center">Global Planner</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr className="border-b">
+                    <td className="p-2 font-semibold">Enforcement</td>
+                    <td className="p-2 text-center">Individual triggers only<br/><span className="text-red-600">❌ Limited</span></td>
+                    <td className="p-2 text-center">Maximal joint threats<br/><span className="text-green-600">✅ Strong</span></td>
+                    <td className="p-2 text-center">Maximal joint threats<br/><span className="text-green-600">✅ Strong</span></td>
+                  </tr>
+                  <tr className="border-b bg-gray-50">
+                    <td className="p-2 font-semibold">Transfers</td>
+                    <td className="p-2 text-center">None<br/><span className="text-green-600">✅ No extraction</span></td>
+                    <td className="p-2 text-center">Tᵢ > 0 from foreign firms<br/><span className="text-red-600">❌ Rent seeking</span></td>
+                    <td className="p-2 text-center">Tᵢ = 0<br/><span className="text-green-600">✅ No extraction</span></td>
+                  </tr>
+                  <tr className="border-b">
+                    <td className="p-2 font-semibold">Externalities</td>
+                    <td className="p-2 text-center">Uncorrected<br/><span className="text-red-600">❌ Inefficient</span></td>
+                    <td className="p-2 text-center">Corrected for hegemon benefit<br/><span className="text-yellow-600">⚠️ Partial</span></td>
+                    <td className="p-2 text-center">Globally optimal correction<br/><span className="text-green-600">✅ Efficient</span></td>
+                  </tr>
+                  <tr className="border-b bg-gray-50">
+                    <td className="p-2 font-semibold">Economic Activity</td>
+                    <td className="p-2 text-center">Low<br/>(constrained by IC)</td>
+                    <td className="p-2 text-center">Medium-High<br/>(enabled by joint threats)</td>
+                    <td className="p-2 text-center">Highest feasible<br/>(optimal use of enforcement)</td>
+                  </tr>
+                  <tr>
+                    <td className="p-2 font-semibold">Global Welfare</td>
+                    <td className="p-2 text-center text-red-700 font-bold">Low</td>
+                    <td className="p-2 text-center text-yellow-700 font-bold">Medium</td>
+                    <td className="p-2 text-center text-green-700 font-bold">Highest</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <Example title="The Hegemonic Stability Debate" color="indigo">
+            <Explanation
+              basic={
+                <div className="text-sm">
+                  <p className="mb-2">
+                    Political scientists have long debated whether having one powerful country is good or bad:
+                  </p>
+                  <p className="mb-2">
+                    <strong>"Stability theorists"</strong> (Kindleberger, Gilpin) argue hegemons provide public goods: 
+                    enforce trade rules, maintain reserve currencies, keep shipping lanes open. Without a hegemon, chaos!
+                  </p>
+                  <p className="mb-2">
+                    <strong>"Critics"</strong> argue hegemons exploit their power: extract tribute, impose their preferences, 
+                    create inequality between countries.
+                  </p>
+                  <p className="font-semibold">
+                    This model says: Both are right! Hegemons do provide enforcement (good), but also extract and manipulate (bad).
+                  </p>
+                </div>
+              }
+              intermediate={
+                <div className="text-sm">
+                  <p className="mb-2">
+                    The model formalizes the trade-off in hegemonic stability theory:
+                  </p>
+                  <ul className="list-disc list-inside ml-2 space-y-1 mb-2">
+                    <li><strong>Public good provision:</strong> Maximal joint threats enable more economic activity (like police domestically)</li>
+                    <li><strong>Rent extraction:</strong> Transfers Ti tighten IC constraints and create deadweight loss</li>
+                    <li><strong>Preference imposition:</strong> Wedges based on Eij (hegemon externalities) not Eᵖij (global)</li>
+                  </ul>
+                  <p className="mb-2">
+                    Net effect depends on parameters. When commitment problems severe (high θ, low direct enforcement) and 
+                    hegemon preferences aligned with global welfare, hegemon can be net positive. When commitment problems 
+                    mild or hegemon preferences diverge, can be net negative.
+                  </p>
+                </div>
+              }
+              advanced={
+                <div className="text-sm">
+                  <p className="mb-2">
+                    Connects to literature streams:
+                  </p>
+                  <div className="text-xs font-mono bg-white p-2 rounded mb-2">
+                    <strong>Political Science:</strong> Kindleberger (1973), Krasner (1976), Gilpin (1981), Keohane (1984), 
+                    Waltz (1979) on hegemonic stability and international order
+                  </div>
+                  <div className="text-xs font-mono bg-white p-2 rounded mb-2">
+                    <strong>Trade:</strong> Bagwell-Staiger (1999) on optimal tariffs and trade agreements as mechanisms to 
+                    overcome terms-of-trade manipulation
+                  </div>
+                  <div className="text-xs font-mono bg-white p-2 rounded mb-2">
+                    <strong>Macro:</strong> Farhi-Werning (2016) on constrained inefficiency with pecuniary externalities; 
+                    Greenwald-Stiglitz (1986) on externalities and inefficiency
+                  </div>
+                  <p>
+                    Model's contribution: Micro-foundations for both enforcement (joint triggers à la Abreu et al. 1990) 
+                    and extraction/manipulation (optimal contract with network externalities). Shows constrained inefficiency 
+                    is inherent to equilibrium structure, not just policy mistake.
+                  </p>
+                </div>
+              }
+            />
+          </Example>
+
+          {difficultyLevel === 'basic' && (
+            <ThinkAbout
+              id="efficiency-1"
+              question="Can you think of a situation where you're glad a powerful entity enforces rules, even though they're kind of extracting value too?"
+              hint="Think about: credit card companies (they enable easy payments but charge fees), app stores (they verify apps are safe but take 30% cut), even governments (they provide services but tax you). The pattern is everywhere!"
+            />
+          )}
+
+          {difficultyLevel !== 'basic' && (
+            <div className="bg-yellow-50 border-2 border-yellow-400 rounded-lg p-4 mt-4">
+              <h4 className="font-bold text-yellow-900 mb-2">📊 Policy Implications</h4>
+              <p className="text-sm text-gray-700 mb-2">
+                The analysis suggests several policy-relevant insights:
+              </p>
+              <ol className="text-sm list-decimal list-inside ml-2 space-y-2">
+                <li>
+                  <strong>Institutional design:</strong> International institutions could try to provide enforcement (joint threats) 
+                  without extraction. WTO, IMF play this role partially.
+                </li>
+                <li>
+                  <strong>Multipolar competition:</strong> Multiple hegemons might compete away rents (Appendix B.2) but could 
+                  also lead to costly conflict over spheres of influence.
+                </li>
+                <li>
+                  <strong>Transparency:</strong> Making hegemon demands explicit (not hidden in bilateral negotiations) could 
+                  enable collective action by targets to resist extraction.
+                </li>
+                <li>
+                  <strong>Strategic sectors:</strong> Countries should invest in reducing dependence on foreign-controlled 
+                  micro-strategic sectors (substitutes) while accepting interdependence in macro-strategic sectors (diversification).
+                </li>
+              </ol>
+            </div>
+          )}
+
+          <div className="mt-6 bg-gradient-to-r from-indigo-50 to-purple-50 border-2 border-indigo-400 rounded-lg p-5">
+            <h3 className="font-bold text-indigo-900 mb-3">🎯 Bottom Line</h3>
+            <p className="text-gray-800 mb-3">
+              The model shows hegemonic power is a <strong>constrained inefficient equilibrium</strong>:
+            </p>
+            <ul className="text-sm space-y-2">
+              <li className="flex items-start">
+                <span className="text-green-600 mr-2 text-lg">+</span>
+                <span>Better than no coordination (enforcement solves commitment problems)</span>
+              </li>
+              <li className="flex items-start">
+                <span className="text-red-600 mr-2 text-lg">−</span>
+                <span>Worse than benevolent planner (extraction and manipulation destroy value)</span>
+              </li>
+              <li className="flex items-start">
+                <span className="text-blue-600 mr-2 text-lg">=</span>
+                <span className="font-semibold">Net effect depends on severity of commitment problems and alignment of hegemon's interests with global welfare</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      )
+    }
+  };
+
+  return (
+    <div className="max-w-6xl mx-auto p-6 bg-gradient-to-br from-gray-50 to-blue-50 min-h-screen">
+      {/* Header */}
+      <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-700 text-white p-8 rounded-xl mb-6 shadow-2xl">
+        <h1 className="text-4xl font-bold mb-3">A Framework for Geoeconomics</h1>
+        <p className="text-blue-100 text-lg mb-2">Clayton, Maggiori & Schreger (2025)</p>
+        <p className="text-sm text-blue-200 max-w-3xl">
+          Explore how countries use economic relationships to achieve geopolitical goals through interactive simulations, 
+          real-world examples, and multi-level explanations
+        </p>
+      </div>
+
+      {/* Difficulty Level Toggle */}
+      <DifficultyToggle />
+
+      {/* Section Navigation */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+        {Object.entries(sections).map(([key, section]) => (
+          <button
+            key={key}
+            onClick={() => setActiveSection(key)}
+            className={`p-4 rounded-lg font-semibold transition-all text-left ${
+              activeSection === key
+                ? 'bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-lg transform scale-105'
+                : 'bg-white text-gray-700 hover:bg-gray-100 shadow'
+            }`}
+          >
+            <div className="text-2xl mb-1">{section.icon}</div>
+            <div className="text-sm">{section.title}</div>
+          </button>
+        ))}
+      </div>
+
+      {/* Active Section Content */}
+      <div className="bg-white rounded-xl shadow-xl p-6 md:p-8">
+        <div className="flex items-center gap-3 mb-6 pb-4 border-b-2 border-blue-200">
+          <div className="text-4xl">{sections[activeSection].icon}</div>
+          <h2 className="text-3xl font-bold text-gray-800">{sections[activeSection].title}</h2>
+        </div>
+        {sections[activeSection].content}
+      </div>
+
+      {/* Footer Navigation */}
+      <div className="mt-6 flex justify-between items-center">
+        <button
+          onClick={() => {
+            const keys = Object.keys(sections);
+            const currentIndex = keys.indexOf(activeSection);
+            if (currentIndex > 0) setActiveSection(keys[currentIndex - 1]);
+          }}
+          disabled={Object.keys(sections).indexOf(activeSection) === 0}
+          className="px-6 py-3 bg-gray-300 text-gray-700 rounded-lg font-semibold disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-400 transition"
+        >
+          ← Previous
+        </button>
+        
+        <div className="text-sm text-gray-600">
+          Section {Object.keys(sections).indexOf(activeSection) + 1} of {Object.keys(sections).length}
+        </div>
+        
+        <button
+          onClick={() => {
+            const keys = Object.keys(sections);
+            const currentIndex = keys.indexOf(activeSection);
+            if (currentIndex < keys.length - 1) setActiveSection(keys[currentIndex + 1]);
+          }}
+          disabled={Object.keys(sections).indexOf(activeSection) === Object.keys(sections).length - 1}
+          className="px-6 py-3 bg-blue-600 text-white rounded-lg font-semibold disabled:opacity-50 disabled:cursor-not-allowed hover:bg-blue-700 transition"
+        >
+          Next →
+        </button>
+      </div>
+    </div>
+  );
+};
+
+export default GeoeconomicsExplorer;
